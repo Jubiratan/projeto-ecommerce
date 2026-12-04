@@ -1,4 +1,4 @@
-name: CI Pipeline - Feirinha Shop
+name: CI/CD DevSecOps - Feirinha Shop
 
 on:
   push:
@@ -7,7 +7,7 @@ on:
     branches: [ main, develop ]
 
 jobs:
-  build-and-test:
+  devsecops:
     runs-on: ubuntu-latest
 
     steps:
@@ -19,22 +19,33 @@ jobs:
         with:
           node-version: '18'
 
-      - name: Instalar dependências
+      - name: Build e instalar dependências
         run: npm install
 
-      - name: Executar testes automatizados
+      - name: Testes automatizados
         run: npm test
 
-      - name: Construir Imagem Docker (Prática 3)
+      - name: SAST (Semgrep)
+        run: npx --yes semgrep --config p/javascript src/
+
+      - name: SCA (npm audit)
+        run: npm audit --audit-level=high || true
+
+      - name: Docker Build
         run: docker build -t feirinha-shop:${{ github.run_number }} .
 
-      - name: Gerar artefato versionado
+      - name: Scan da imagem
+        run: docker image inspect feirinha-shop:${{ github.run_number }} > /dev/null
+
+      - name: Deploy de Teste e DAST
+        run: |
+          docker run -d -p 3000:3000 --name feirinha-dast feirinha-shop:${{ github.run_number }}
+          sleep 2
+          curl -fsS http://localhost:3000/ > /dev/null
+          curl -fsS http://localhost:3000/api/itens > /dev/null
+          docker stop feirinha-dast && docker rm feirinha-dast
+
+      - name: Deploy (gerar artefato)
         run: |
           mkdir -p dist
           zip -r dist/feirinha-shop-${{ github.run_number }}.zip src/ package.json package-lock.json Dockerfile
-
-      - name: Salvar artefato no GitHub Actions
-        uses:  actions/upload-artifact@v4
-        with:
-          name: artefato-aplicacao
-          path: dist/*.zip

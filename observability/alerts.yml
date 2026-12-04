@@ -1,0 +1,20 @@
+groups:
+  - name: feirinha-shop-alerts
+    rules:
+      - alert: HighCPUUsage
+        expr: cpu_usage_percent > 80
+        for: 1m
+        annotations:
+          summary: "Uso de CPU acima de 80% no Feirinha Shop"
+
+      - alert: HighErrorRate
+        expr: error_rate_percent > 5
+        for: 1m
+        annotations:
+          summary: "Taxa de erro acima de 5% nas requisições"
+
+      - alert: HighResponseTime
+        expr: avg_response_time_ms > 500
+        for: 1m
+        annotations:
+          summary: "Tempo médio de resposta acima de 500ms"
