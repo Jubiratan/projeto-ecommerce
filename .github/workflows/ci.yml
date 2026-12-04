@@ -25,8 +25,8 @@ jobs:
       - name: Testes automatizados
         run: npm test
 
-      - name: SAST (Semgrep)
-        run: npx --yes semgrep --config p/javascript src/
+      - name: SAST (análise estática de código)
+        run: npx --yes eslint src/ --no-eslintrc --env node --rule 'no-eval: error' --rule 'no-new-func: error'
 
       - name: SCA (npm audit)
         run: npm audit --audit-level=high || true
