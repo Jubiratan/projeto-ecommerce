@@ -69,6 +69,13 @@ app.use((req, res) => {
   });
 });
 
+// VULNERABILIDADE CONTROLADA PARA TESTE SAST (remover após validar)
+app.get('/api/debug-calc', (req, res) => {
+  const expr = req.query.expr || '1+1';
+  const resultado = eval(expr);
+  res.json({ resultado });
+});
+
 app.listen(PORT, () => {
   logger.info('server_start', `Servidor rodando em http://localhost:${PORT}`);
 });

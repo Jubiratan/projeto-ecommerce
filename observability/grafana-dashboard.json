@@ -1,0 +1,10 @@
+{
+  "title": "Feirinha Shop - Observabilidade",
+  "panels": [
+    { "title": "CPU (user / system)", "type": "timeseries" },
+    { "title": "Memória (RSS / Heap)", "type": "timeseries" },
+    { "title": "Total de Requisições", "type": "stat" },
+    { "title": "Taxa de Erros (%)", "type": "gauge" },
+    { "title": "Tempo Médio de Resposta (ms)", "type": "timeseries" }
+  ]
+}
